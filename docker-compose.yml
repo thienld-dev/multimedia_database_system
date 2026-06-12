@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: audio_search_db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: always
+
+  app:
+    build: .
+    container_name: audio_search_app
+    ports:
+      - "8501:8501"
+    environment:
+      - DB_HOST=db
+    volumes:
+      - .:/app
+      # Cache các model AI để tránh việc tải lại mỗi lần khởi động container
+      - huggingface_cache:/root/.cache/huggingface
+      - torch_cache:/root/.cache/torch
+    depends_on:
+      - db
+    restart: always
+
+volumes:
+  postgres_data:
+  huggingface_cache:
+  torch_cache:
